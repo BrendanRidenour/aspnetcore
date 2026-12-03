@@ -65,9 +65,13 @@ internal partial class PersistentValueProviderComponentSubscription : IDisposabl
         _customSerializer = _serializerCache.GetOrAdd(_propertyType, SerializerFactory, serviceProvider);
         _propertyGetter = _propertyGetterCache.GetOrAdd((subscriber.Component.GetType(), _propertyName), PropertyGetterFactory);
 
-        _persistingSubscription = state.RegisterOnPersisting(
-            PersistProperty,
-            subscriber.Renderer.GetComponentRenderMode(subscriber.Component));
+        // A component without a render mode is an SSR only component and we don't need to
+        // persist its state at all.
+        var renderMode = subscriber.Renderer.GetComponentRenderMode(subscriber.Component);
+        if (renderMode is not null)
+        {
+            _persistingSubscription = state.RegisterOnPersisting(PersistProperty, renderMode);
+        }
 
         _restoringSubscription = state.RegisterOnRestoring(
             RestoreProperty,

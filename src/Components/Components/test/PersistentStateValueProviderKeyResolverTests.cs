@@ -370,11 +370,16 @@ public class PersistentStateValueProviderKeyResolverTests
 
     private class TestRenderer() : Renderer(new ServiceCollection().BuildServiceProvider(), NullLoggerFactory.Instance)
     {
+        private readonly IComponentRenderMode _renderMode = new TestRenderMode();
+
         public override Dispatcher Dispatcher => Dispatcher.CreateDefault();
 
+        protected internal override IComponentRenderMode GetComponentRenderMode(IComponent component) => _renderMode;
         protected override void HandleException(Exception exception) => throw new NotImplementedException();
         protected override Task UpdateDisplayAsync(in RenderBatch renderBatch) => throw new NotImplementedException();
     }
+
+    private class TestRenderMode : IComponentRenderMode { }
 
     private class TestComponent : IComponent
     {
